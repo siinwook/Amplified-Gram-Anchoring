@@ -1,6 +1,6 @@
 # Experimental Results
 
-This page summarizes the main results and diagnostic observations from the [full research report](../report/AGA_Research_Report.pdf). It focuses on what changed experimentally; full methods, equations, evaluation protocols and references are in the report.
+This page summarizes the main results and diagnostic observations from the [full research report](../report/AGA_report.pdf). It focuses on what changed experimentally; full methods, equations, evaluation protocols and references are in the report.
 
 ## 1. Experimental Setup
 
@@ -85,4 +85,4 @@ The preliminary `(b, alpha)` sweep tested nine settings with `H=20`; **this used
 - VOC 2012, ADE20K and NYUv2 selection/reporting splits are not independent held-out test sets.
 - Stronger dense decoders, longer refinement and multi-seed evaluation remain open.
 
-For complete loss definitions, Gram geometry diagnostics, detailed ablation tables, figures, and references, see the [research report](../report/AGA_Research_Report.pdf).
+For complete loss definitions, Gram geometry diagnostics, detailed ablation tables, figures, and references, see the [research report](../report/AGA_report.pdf).
