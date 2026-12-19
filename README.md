@@ -10,12 +10,11 @@
 
 All three runs started from the same pretrained DINOv2-S/14 backbone and used 1,500 refinement steps on streamed ImageNet-1K data. I froze each resulting backbone and trained lightweight prediction heads.
 
-| Benchmark | Metric | Gram | AGA | AGA-H |
-|:--|:--|--:|--:|--:|
-| PASCAL VOC 2012 | mIoU (%) ↑ | 77.19 | 76.88 | **78.13** |
-| ADE20K | mIoU (%) ↑ | 40.12 | **41.17** | **41.17** |
-| Oxford-IIIT Pet | mIoU (%) ↑ | 75.73 | 75.81 | **76.03** |
-| NYUv2 | RMSE ↓ | 0.531 | **0.524** | **0.524** |
+| Model | VOC 2012 ↑ | ADE20K ↑ | Oxford-IIIT Pet ↑ | NYUv2 ↓ |
+|:--|--:|--:|--:|--:|
+| Gram | 77.19 | 40.12 | 75.73 | 0.531 |
+| AGA | 76.88 | **41.17** | 75.81 | **0.524** |
+| **AGA-H** | **78.13** | **41.17** | **76.03** | **0.524** |
 
 **Cost.** On a Kaggle NVIDIA T4, refinement took about 3 hours for AGA and 6.5 hours for AGA-H. The largest observed gain from adding correction was on VOC 2012.
 
