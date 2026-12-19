@@ -22,17 +22,19 @@ All refinement runs start from the same pretrained backbone and use 1,500 steps 
 
 ## 2. Dense Prediction Results
 
-**Semantic segmentation · mIoU (%) ↑ & Monocular depth · RMSE ↓**
+Segmentation scores are mIoU (%). NYUv2 reports depth RMSE.
 
 | Model | VOC 2012 ↑ | ADE20K ↑ | Oxford-IIIT Pet ↑ | NYUv2 ↓ |
 |:--|--:|--:|--:|--:|
-| Pretrained | 77.25 | 40.63 | 74.61 | 0.534 |
-| None | 76.28 | 40.05 | 74.54 | 0.529 |
-| Gram | 77.19 | 40.12 | 75.73 | 0.531 |
-| AGA | 76.88 | **41.17** | 75.81 | **0.524** |
-| **AGA-H** | **78.13** | **41.17** | **76.03** | **0.524** |
+| Pretrained | 77.25 | 40.63 | 74.55 | 0.534 |
+| None | 76.28 | 40.05 | 74.51 | 0.529 |
+| Gram | 77.19 | 40.12 | 75.58 | 0.531 |
+| AGA | 76.88 | **41.17** | **76.00** | **0.524** |
+| **AGA-H** | **78.13** | **41.17** | 75.93 | **0.524** |
 
-AGA-H has the best reported values across all four dense benchmarks under the full frozen-probe protocol. Higham correction is especially beneficial on VOC 2012; for NYUv2, uncorrected AGA matches AGA-H at the displayed precision.
+AGA-H improved on Gram on all four dense tasks. The effect of adding correction to AGA varied by dataset. On VOC 2012 the displayed score rose from 76.88% to 78.13%. On Oxford-IIIT Pet it fell from 76.00% to 75.93%. The two variants matched at the displayed precision on ADE20K and NYUv2.
+
+**Score correction (December 2026).** The previous Oxford-IIIT Pet column showed internal validation scores. The table above and Table 1 of the report now use the official test scores after refitting. Both fields are preserved in the [evaluation summary](metrics/frozen_probe_summary.csv). See [score selection](metrics/README.md#frozen-probe-evaluation) for the overlapping exports.
 
 **Evaluation note:** VOC 2012 and ADE20K use official validation splits for checkpoint selection and reporting; NYUv2 selects and reports on the same evaluation split. Oxford-IIIT Pet uses a separately held-out test split after probe refitting.
 
@@ -59,6 +61,8 @@ AGA retains classification accuracy close to Gram in this protocol; it does **no
 ![DINO and iBOT refinement losses](figures/refinement_dino_ibot_losses.png)
 
 *DINO loss behaves similarly across refinements. The AGA variants show lower iBOT loss late in training; loss alone does not establish downstream feature quality.*
+
+[Download the four training logs and replot Figure 4](metrics/README.md) using the per-step DINO and iBOT losses.
 
 ## 5. Ablation and Higham Correction
 

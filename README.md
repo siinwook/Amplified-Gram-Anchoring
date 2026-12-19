@@ -4,17 +4,19 @@
 
 **Does strengthening already similar image patches help a vision transformer retain spatial detail?** I tested this question by changing the target used in Gram anchoring and comparing three variants of DINOv2-S/14 under the same frozen-probe protocol.
 
-**The value of correcting the target varied by task.** On VOC 2012, amplification alone lowered mIoU from 77.19% to 76.88%. Adding Higham correction raised it to 78.13%. On ADE20K and NYUv2, both amplified variants reached the same scores at the reported precision.
+**The value of correcting the target varied by task.** On VOC 2012, amplification alone lowered mIoU from 77.19% to 76.88%. Adding Higham correction raised it to 78.13%. On ADE20K and NYUv2, both amplified variants reached the same scores at the reported precision. On the Oxford-IIIT Pet test split, AGA scored 76.00% and AGA-H scored 75.93%.
 
 ## Dense prediction
 
 All three runs started from the same pretrained DINOv2-S/14 backbone and used 1,500 refinement steps on streamed ImageNet-1K data. I froze each resulting backbone and trained lightweight prediction heads.
 
+Segmentation scores are mIoU (%). NYUv2 reports depth RMSE.
+
 | Model | VOC 2012 ↑ | ADE20K ↑ | Oxford-IIIT Pet ↑ | NYUv2 ↓ |
 |:--|--:|--:|--:|--:|
-| Gram | 77.19 | 40.12 | 75.73 | 0.531 |
-| AGA | 76.88 | **41.17** | 75.81 | **0.524** |
-| **AGA-H** | **78.13** | **41.17** | **76.03** | **0.524** |
+| Gram | 77.19 | 40.12 | 75.58 | 0.531 |
+| AGA | 76.88 | **41.17** | **76.00** | **0.524** |
+| **AGA-H** | **78.13** | **41.17** | 75.93 | **0.524** |
 
 **Cost.** On a Kaggle NVIDIA T4, refinement took about 3 hours for AGA and 6.5 hours for AGA-H. The largest observed gain from adding correction was on VOC 2012.
 
@@ -44,7 +46,7 @@ Each cross marks a query patch. The maps show AGA-H minus Gram for that query. E
 2. Run the [refinement notebook](notebooks/refinement/aga_refinement.ipynb) for the required variants. Supply the resulting checkpoints to the [evaluation notebook](notebooks/evaluation/aga_full_split_frozen_backbone_evaluation.ipynb).
 3. Use the [visualization notebook](notebooks/visualization/aga_post_training_analysis.ipynb) to compare the same image and query patch across backbones.
 
-The repository includes [source modules](src/README.md), figures and reported scores. Checkpoints and raw run logs are not bundled. See [metrics provenance](results/metrics/README.md) for how to trace a new result.
+The repository includes [source modules](src/README.md), figures and reported scores. The [four refinement logs and plotting script](results/metrics/README.md) let you recreate the loss curves in Figure 4 without a GPU. The [frozen-probe summary](results/metrics/frozen_probe_summary.csv) lists the selection epoch, split and score for all 30 model–task pairs. Checkpoints are not included.
 
 ## References
 
