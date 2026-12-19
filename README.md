@@ -23,6 +23,8 @@ All three runs started from the same pretrained DINOv2-S/14 backbone and used 1,
 
 ## What changes in the loss?
 
+![Teacher target transformation and student supervision](results/figures/aga_method.png)
+
 The loss computes pairwise cosine similarities between student patch embeddings. The three variants differ only in how they construct the target from a frozen teacher.
 
 - **Gram** uses the teacher matrix directly.
@@ -30,8 +32,6 @@ The loss computes pairwise cosine similarities between student patch embeddings.
 - **AGA-H** then applies up to 10 iterations of Higham's algorithm with Dykstra correction. This can also move weaker similarities. A finite budget can leave small negative eigenvalues.
 
 All three minimize mean squared error against the target alongside DINO, iBOT and KoLeo losses. The transform adds no trainable parameters. The experiment adapts the Gram anchoring idea from [DINOv3](https://arxiv.org/abs/2508.10104) to a short DINOv2 refinement run.
-
-![Teacher target transformation and student supervision](results/figures/aga_method.png)
 
 ## Where do similarities change?
 
