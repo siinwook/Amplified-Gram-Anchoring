@@ -1,7 +1,7 @@
 """Notebook-derived DINOv2 controlled refinement entry point.
 
 Run using: PYTHONPATH=/path/to/dinov2:. python -m src.training
-The clean notebook is retained under notebooks/refinement/.
+The corresponding notebook is under notebooks/refinement/.
 """
 import os, sys, gc, math, random, json, time
 from pathlib import Path
@@ -340,9 +340,10 @@ def run_refinement(mode):
 
 
 def main():
-    global device, CALIB_CKPT
+    global device, CALIB_CKPT, OUTPUT_ROOT
     assert torch.cuda.is_available(), "CUDA GPU required for this training configuration"
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    OUTPUT_ROOT = config.new_output_root()
+    print("Output:", OUTPUT_ROOT)
     config_snapshot = {name: globals()[name] for name in [
         "SEED", "BATCH_SIZE", "LOCAL_CROPS", "GLOBAL_SIZE", "LOCAL_SIZE",
         "GRAM_SIZE", "SHUFFLE_BUFFER", "NUM_WORKERS", "DINO_OUT_DIM", "IBOT_OUT_DIM",

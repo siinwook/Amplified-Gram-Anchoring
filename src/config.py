@@ -1,4 +1,4 @@
-"""Experiment configuration copied from the clean Kaggle training notebook.
+"""Controlled DINOv2 refinement settings.
 Change HIGHAM_MAX_ITER to 0 (AGA) or 10 (AGA-H) before a run.
 All official DINOv2 imports are resolved from a locally cloned dinov2 repository.
 """
@@ -7,7 +7,6 @@ import json
 from pathlib import Path
 
 WORK = Path(os.environ.get("AGA_WORK", "/kaggle/working"))
-OUTPUT_ROOT = WORK / "aga_server_run"
 DINO_REPO = Path(os.environ.get("DINOV2_REPO", str(WORK / "dinov2")))
 HF_TOKEN = os.environ.get("HF_TOKEN")
 HF_DATASET = "ILSVRC/imagenet-1k"
@@ -36,10 +35,10 @@ IBOT_WEIGHT = 1.0
 KOLEO_WEIGHT = 0.1
 RELATION_WEIGHT = 1.0
 
-# AGA — uploaded notebook의 현재 값 유지
+# Teacher target. H is an upper bound on the number of Higham iterations.
 AGA_B = 0.4
 AGA_ALPHA = 8.0
-HIGHAM_MAX_ITER = 0
+HIGHAM_MAX_ITER = 10
 HIGHAM_TOL = 1e-4
 
 # Training
@@ -61,3 +60,13 @@ USE_AMP = True
 RUN_MODES = ["aga"]
 PRINT_EVERY = 5
 SAVE_EVERY = 500
+
+
+def new_output_root():
+    """Reserve a distinct directory for each calibration and refinement run."""
+    from tempfile import mkdtemp
+
+    parent = WORK / "aga_server_run"
+    parent.mkdir(parents=True, exist_ok=True)
+    prefix = f"b{AGA_B:g}_a{AGA_ALPHA:g}_h{HIGHAM_MAX_ITER}_seed{SEED}_"
+    return Path(mkdtemp(prefix=prefix, dir=parent))

@@ -1,4 +1,4 @@
-"""Final frozen-backbone probe evaluation extracted from the cleaned full-split notebook.
+"""Frozen-backbone evaluation on six benchmarks.
 
 The original evaluation protocol is preserved. Run only after setting MODEL_PATHS,
 DINOv2 dependencies and benchmark data access in the configuration below.
@@ -18,8 +18,6 @@ from tqdm.auto import tqdm
 
 ROOT = Path('/kaggle/working' if Path('/kaggle/working').exists() else Path.home() / 'aga')
 DATA_ROOT = ROOT / 'datasets_full'
-OUT = ROOT / 'AGA_Full_Eval'; OUT.mkdir(parents=True, exist_ok=True)
-DATA_ROOT.mkdir(parents=True, exist_ok=True)
 
 # DATA ACCESS ONLY: local cache / attached Kaggle Input first, HF mirrors otherwise.
 # No changes to original model, hyperparameters, transforms or probe selection.
@@ -31,7 +29,6 @@ FLOWERS_LOCAL_ROOT = None  # e.g. '/kaggle/input/my-flowers102' containing flowe
 FLOWERS_SOURCE = 'auto'  # auto | local | hf; never use Oxford download=True
 
 DEVICE = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-print('DEVICE', DEVICE, '| torch',torch.__version__, '| torchvision',torchvision.__version__)
 
 # >>> EDIT these paths (one or many). You may use pretrained via PRETRAINED_REFERENCE=True.
 MODEL_PATHS = {
@@ -65,14 +62,8 @@ class CFG:
     refit_full_train: bool = True
 
 cfg = CFG()
-(OUT/'config.json').write_text(json.dumps({**asdict(cfg), 'tasks':TASKS, 'models':MODEL_PATHS}, indent=2, default=str))
-for name,path in MODEL_PATHS.items():
-    assert Path(path).is_file(), f'Missing {name}: {path} — set MODEL_PATHS first'
-if not MODEL_PATHS and not PRETRAINED_REFERENCE: raise ValueError('Specify at least one model')
 
 DINOV2_REPO = ROOT / 'dinov2'
-if not (DINOV2_REPO/'hubconf.py').exists():
-    subprocess.run(['git','clone','--depth','1','https://github.com/facebookresearch/dinov2.git',str(DINOV2_REPO)],check=True)
 
 def seed_all(seed):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
@@ -132,17 +123,12 @@ def clear_cuda():
     gc.collect()
     if torch.cuda.is_available():torch.cuda.empty_cache()
 
-print('Backbone preparation ready')
 
 # Official benchmark download is supported for ADE20K. Other datasets handled by torchvision.
 ADE_ROOT = DATA_ROOT/'ADEChallengeData2016'
 ADE_ZIP = DATA_ROOT/'ADEChallengeData2016.zip'
 ADE_URL = 'https://data.csail.mit.edu/places/ADEchallenge/ADEChallengeData2016.zip'
 DOWNLOAD_ADE = True # official archive; >1 GB, requires connectivity (False if already downloaded)
-if DOWNLOAD_ADE and 'ade20k' in TASKS and not (ADE_ROOT/'images/training').exists():
-    import urllib.request, zipfile
-    if not ADE_ZIP.exists(): urllib.request.urlretrieve(ADE_URL,ADE_ZIP)
-    with zipfile.ZipFile(ADE_ZIP) as z:z.extractall(DATA_ROOT)
 
 
 IM_MEAN=(0.485,0.456,0.406); IM_STD=(0.229,0.224,0.225)
@@ -489,7 +475,6 @@ def get_dataset(task):
                                      'selection_split':'val','full_train':full,'data_source':origin}
     raise KeyError(task)
 
-print('Dataset adapters ready. Dataset access occurs one task at a time.')
 
 def loader(dataset,train,kind,task,seed_offset=0):
     bs = (cfg.seg_bs if kind=='seg' else cfg.depth_bs if kind=='depth' else cfg.cls_bs)
@@ -654,9 +639,27 @@ def run_one(name,path,task):
 
 
 if __name__ == "__main__":
+    print('DEVICE', DEVICE, '| torch',torch.__version__, '| torchvision',torchvision.__version__)
+    for name,path in MODEL_PATHS.items():
+        assert Path(path).is_file(), f'Missing {name}: {path} — set MODEL_PATHS first'
+    if not MODEL_PATHS and not PRETRAINED_REFERENCE: raise ValueError('Specify at least one model')
+    DATA_ROOT.mkdir(parents=True, exist_ok=True)
+    if not (DINOV2_REPO/'hubconf.py').exists():
+        subprocess.run(['git','clone','--depth','1','https://github.com/facebookresearch/dinov2.git',str(DINOV2_REPO)],check=True)
+    if DOWNLOAD_ADE and 'ade20k' in TASKS and not (ADE_ROOT/'images/training').exists():
+        import urllib.request, zipfile
+        if not ADE_ZIP.exists(): urllib.request.urlretrieve(ADE_URL,ADE_ZIP)
+        with zipfile.ZipFile(ADE_ZIP) as z:z.extractall(DATA_ROOT)
+
     _TASK_DATA_CACHE={}  # shared within this notebook kernel; never downloaded once per model
     models=dict(MODEL_PATHS)
     if PRETRAINED_REFERENCE:models['pretrained']=None
+    from tempfile import mkdtemp
+
+    OUT = Path(mkdtemp(prefix="AGA_Full_Eval_", dir=ROOT))
+    print("Evaluation output:", OUT)
+    run_config = {**asdict(cfg), "tasks": TASKS, "models": models}
+    (OUT / "config.json").write_text(json.dumps(run_config, indent=2, default=str))
     results=[]
     for task in TASKS:  # task-first: load each benchmark only when necessary
         for name,path in models.items():
@@ -671,7 +674,7 @@ if __name__ == "__main__":
     p=OUT/'summary.csv'
     if p.exists():
         results=pd.read_csv(p)
-        display(results)
+        print(results.to_string(index=False))
     else:print('Run the evaluation runner first')
 
     # Save per-task validation curves and selected epochs for report figures.
