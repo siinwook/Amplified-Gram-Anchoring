@@ -26,7 +26,7 @@ All refinement runs start from the same pretrained backbone and use 1,500 steps 
 
 | Model | VOC 2012 ↑ | ADE20K ↑ | Oxford-IIIT Pet ↑ | NYUv2 ↓ |
 |:--|--:|--:|--:|--:|
-| Pretrained | 77.25 | 40.63 | 74.61 | 0.530 |
+| Pretrained | 77.25 | 40.63 | 74.61 | 0.534 |
 | None | 76.28 | 40.05 | 74.54 | 0.529 |
 | Gram | 77.19 | 40.12 | 75.73 | 0.531 |
 | AGA | 76.88 | **41.17** | 75.81 | **0.524** |
