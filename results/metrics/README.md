@@ -1,7 +1,6 @@
 # Experiment records
 
-[Training logs](#refinement-logs) · [Frozen-probe evaluation](#frozen-probe-evaluation) · [30 selected results](frozen_probe_summary.csv) · [4 additional records](alternate_records.csv)
-
+[Training logs](#refinement-logs) · [Frozen-probe evaluation](#frozen-probe-evaluation) · [30 selected results](frozen_probe_summary.csv)
 ## Refinement logs
 
 These four CSVs contain the per-step losses for the refinement variants shown in [Figure 4 of the report](../../report/AGA_report.pdf). Each run covers steps 1–1,500. The off-the-shelf pretrained reference has no refinement run.
