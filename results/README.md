@@ -22,21 +22,15 @@ All refinement runs start from the same pretrained backbone and use 1,500 steps 
 
 ## 2. Dense Prediction Results
 
-**Semantic segmentation · mIoU (%) ↑**
+**Semantic segmentation · mIoU (%) ↑ & Monocular depth · RMSE ↓**
 
-| Model | VOC 2012 | ADE20K | Oxford-IIIT Pet |
-|:--|--:|--:|--:|
-| Pretrained | 77.25 | 40.63 | 74.61 |
-| None | 76.28 | 40.05 | 74.54 |
-| Gram | 77.19 | 40.12 | 75.73 |
-| AGA | 76.88 | **41.17** | 75.81 |
-| **AGA-H** | **78.13** | **41.17** | **76.03** |
-
-**Monocular depth · NYUv2 RMSE ↓**
-
-| Pretrained | None | Gram | AGA | AGA-H |
-|--:|--:|--:|--:|--:|
-| 0.534 | 0.529 | 0.531 | **0.524** | **0.524** |
+| Model | VOC 2012 ↑ | ADE20K ↑ | Oxford-IIIT Pet ↑ | NYUv2 ↓ |
+|:--|--:|--:|--:|--:|
+| Pretrained | 77.25 | 40.63 | 74.61 | 0.530 |
+| None | 76.28 | 40.05 | 74.54 | 0.529 |
+| Gram | 77.19 | 40.12 | 75.73 | 0.531 |
+| AGA | 76.88 | **41.17** | 75.81 | **0.524** |
+| **AGA-H** | **78.13** | **41.17** | **76.03** | **0.524** |
 
 AGA-H has the best reported values across all four dense benchmarks under the full frozen-probe protocol. Higham correction is especially beneficial on VOC 2012; for NYUv2, uncorrected AGA matches AGA-H at the displayed precision.
 
